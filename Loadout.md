@@ -1,12 +1,6 @@
 The **Loadout** Addon adds Modules for creating and applying loadouts to players.
 
-# CONTENT
-
-1. MODULES
-    1. Create Loadout
-    2. Apply Loadout
-
-# MODULES
+# Modules
 
 Explanation and description of all Modules in the Loadout Addon.
 
@@ -19,7 +13,7 @@ The Modules uses `getUnitLoadout` to get the Loadout from the 'preset' Unit.
 > [!NOTE]  
 > If you synch more Units only the first Unit placed will get used.
 
-### USAGE
+### Usage
 
 1. Create a Unit and dress it up how you like
 2. Place the *Create Loadout* Module
@@ -31,14 +25,14 @@ Apply the Loadout from a synched *Create Loadout* Module to any number of Units.
 
 The Module uses `setUnitLoadout` to apply the loadout at *Init* and when a synched Unit respawns.
 
-### USAGE
+### Usage
 
 1. Place and Setup a *Create Loadout* Module
 2. Place the *Apply Loadout* Module
 3. Synch the *Apply Loadout* Module to the *Create Loadout*
 4. Place one or more Units and synch them to the *Apply Loadout* Module
 
-### EXAMPLE
+### Example
 
 ```mermaid
 graph LR;
