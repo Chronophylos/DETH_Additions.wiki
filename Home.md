@@ -2,7 +2,7 @@
 
 Welcome to the DETH Additions Wiki! This documentation will help you understand and use the various features provided by DETH Additions, a Mission Making Toolbox for the DETH Unit.
 
-## 📚 Documentation Sections
+## Documentation Sections
 
 ### For Mission Makers
 
@@ -15,11 +15,15 @@ Welcome to the DETH Additions Wiki! This documentation will help you understand 
 - [Player's Guide](Players-Guide.md) - Guide for players using DETH Additions features
 - [Controls & Interactions](Controls.md) - List of available controls and ACE interactions
 
-## 🔧 Requirements
+### For Developers
+
+- [Development](Development.md) - Release process and development notes
+
+## Requirements
 
 - Latest version of [CBA A3](https://github.com/CBATeam/CBA_A3/releases/latest)
 - Latest version of [ACE3](https://github.com/acemod/ACE3/releases/latest)
 
-## 🆘 Need Help?
+## Need Help?
 
 If you encounter any issues or have questions, please visit our [GitHub Issues](https://github.com/Chronophylos/DETH_Additions/issues) page.
