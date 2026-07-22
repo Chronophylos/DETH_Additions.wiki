@@ -18,6 +18,7 @@ Welcome to the DETH Additions Wiki! This documentation will help you understand 
 ### For Developers
 
 - [Development](Development.md) - Release process and development notes
+- [Statistics Reference](Statistics.md) - Telemetry events, tags, and fields
 
 ## Requirements
 

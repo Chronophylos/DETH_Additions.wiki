@@ -33,4 +33,4 @@ These addons are not Eden modules:
 
 - **Flags** — ACE vehicle interaction for flags and textures (CBA settings)
 - **Uncon Chat** — chat behavior while unconscious
-- **Statistics** — server/host-only telemetry (Antistasi-oriented); does not run on pure clients
+- **Statistics** — server/host-only telemetry (Antistasi-oriented); does not run on pure clients. See [Statistics Reference](Statistics.md).
