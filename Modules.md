@@ -33,4 +33,4 @@ These addons are not Eden modules:
 
 - **Flags** — ACE vehicle interaction for flags and textures (CBA settings)
 - **Uncon Chat** — chat behavior while unconscious
-- **Statistics** — server/host-only telemetry (Antistasi-oriented); does not run on pure clients. See [Statistics Reference](Statistics.md).
+- **Statistics** — telemetry events for [IFXMetrics](https://github.com/Chronophylos/IFXMetrics) / InfluxDB (clients collect ACE actions; server/host collects mission metrics). See [Statistics Reference](Statistics.md).

@@ -1,8 +1,29 @@
 # Statistics Reference
 
-Server/host-only telemetry from the `statistics` addon. Pure clients do not collect or emit data.
+Telemetry from the `statistics` addon. Events are collected where they occur (clients for local ACE actions, server/host for mission and periodic metrics), then raised as CBA **server** events so a server-side bridge can store them.
 
-Each measurement is raised as a CBA server event whose argument is:
+## Pipeline
+
+```
+Client (ACE: fire / treat / point / Antistasi player)
+  → build [tags, fields] payload (+ session_id)
+  → CBA_fnc_serverEvent
+
+Server / listen-host (connect, chat, score, CPS, session, kill, …)
+  → build [tags, fields] payload (+ session_id)
+  → CBA_fnc_serverEvent
+
+[IFXMetrics](https://github.com/Chronophylos/IFXMetrics) on the server/host
+  → cbaEventHandlers config maps each event → InfluxDB measurement
+```
+
+DETH Additions does **not** write to a database itself. It only emits CBA events in the IFXMetrics payload shape.
+
+### IFXMetrics
+
+[IFXMetrics](https://github.com/Chronophylos/IFXMetrics) is an Arma 3 addon + extension that listens for configured CBA server events and writes them to InfluxDB (for Grafana, etc.).
+
+Each DETH statistics event argument is:
 
 ```sqf
 [
@@ -11,19 +32,40 @@ Each measurement is raised as a CBA server event whose argument is:
 ]
 ```
 
+Map events in `ifxmetrics.config.json` under `cbaEventHandlers`. Example for one measurement:
+
+```json
+"cbaEventHandlers": {
+  "dta_statistics_score": {
+    "eventName": "dta_statistics_score",
+    "description": "Per-player score snapshot",
+    "enabled": true,
+    "bucket": "deth_statistics",
+    "measurement": "score"
+  }
+}
+```
+
+Repeat an entry per `dta_statistics_*` event you want stored. See the [IFXMetrics README](https://github.com/Chronophylos/IFXMetrics) for Influx setup and the full config schema.
+
 Event names use the `dta_statistics_` prefix (from `QGVAR(...)`).
 
-| CBA event | Cadence / trigger | Notes |
-| --- | --- | --- |
-| `dta_statistics_session` | Every ~10s (PFH) | Heartbeat for the mission session |
-| `dta_statistics_connection` | Player connect / disconnect | Shared event; see `status` field |
-| `dta_statistics_chat` | `HandleChatMessage` | Empty / invalid messages skipped |
-| `dta_statistics_score` | Every ~10s (PFH) | One event per connected player |
-| `dta_statistics_cps` | ~1s | Server script cycles-per-second estimate |
-| `dta_statistics_killed` | Unit killed (XEH) | Only when killer is a player |
-| `dta_statistics_respawned` | Player respawn (XEH) | Players only |
-| `dta_statistics_unconscious` | `ace_unconscious` | Players only |
-| `dta_statistics_antistasiServer` | Every ~10s (PFH) | Only if Antistasi Ultimate is loaded and startup completed |
+| CBA event | Where collected | Cadence / trigger | Notes |
+| --- | --- | --- | --- |
+| `dta_statistics_session` | Server/host | Every ~10s (PFH) | Heartbeat for the mission session |
+| `dta_statistics_connection` | Server/host | Player connect / disconnect | Shared event; see `status` field |
+| `dta_statistics_chat` | Server/host | `HandleChatMessage` | Empty / invalid messages skipped |
+| `dta_statistics_score` | Server/host | Every ~10s (PFH) | One event per connected player |
+| `dta_statistics_cps` | Server/host | ~1s | Server script cycles-per-second estimate |
+| `dta_statistics_killed` | Server/host | Unit killed (XEH) | Only when killer is a player |
+| `dta_statistics_respawned` | Server/host | Player respawn (XEH) | Players only |
+| `dta_statistics_unconscious` | Server/host | `ace_unconscious` | Players only |
+| `dta_statistics_antistasiServer` | Server/host | Every ~10s (PFH) | Only if Antistasi Ultimate is loaded and startup completed |
+| `dta_statistics_antistasiPlayer` | Clients (`hasInterface`) | Every ~10s (PFH) | Local player only; Antistasi Ultimate required |
+| `dta_statistics_fired` | Clients (`hasInterface`) | `ace_firedPlayer` | Local player weapon fire |
+| `dta_statistics_firedVehicle` | Clients (`hasInterface`) | `ace_firedPlayerVehicle` | Local player vehicle/turret fire |
+| `dta_statistics_treated` | Clients (`hasInterface`) | `ace_treatmentSucceded` | Local medic treatments |
+| `dta_statistics_fingered` | Clients (`hasInterface`) | `ace_finger_fingered` | Local ACE pointing |
 
 ## Common tags
 
@@ -31,7 +73,7 @@ Most events include:
 
 | Tag | Type | Description |
 | --- | --- | --- |
-| `session_id` | Number | `hashValue systemTime` set once at server postInit |
+| `session_id` | Number | `hashValue systemTime` created on server/host at postInit and `publicVariable`d to clients |
 | `player_name` | String | Player display name (when applicable) |
 | `player_uid` | String | Steam / player UID (when applicable) |
 
@@ -88,7 +130,7 @@ From `getPlayerScores` for each player returned by `CBA_fnc_players`.
 | Field | `deaths` | Number | Deaths |
 | Field | `total` | Number | Total score |
 
-Skipped when `getPlayerScores` returns an empty array.
+Skipped when `getPlayerScores` returns an empty array (other players still emit).
 
 ### `dta_statistics_cps`
 
@@ -167,11 +209,20 @@ Tags and fields are included only when the corresponding Antistasi globals exist
 | Field | `invaders_aggression_value` | Any | Invader aggression value |
 | Field | `invaders_defeated` | Bool | Invaders defeated |
 
----
+### `dta_statistics_antistasiPlayer`
 
-## Defined but not currently emitted
+Only when Antistasi Ultimate is present and startup completed. Each client samples **local** `ACE_player` (money / AFK vars are not assumed global).
 
-These handlers still exist and raise the events below, but they are **not registered** in postInit (client ACE paths were removed for server/host-only collection). Nothing emits them unless something else calls the functions.
+| Kind | Key | Type | Description |
+| --- | --- | --- | --- |
+| Tag | `session_id` | Number | Current session |
+| Tag | `player_name` | String | Local player |
+| Tag | `player_uid` | String | Player UID |
+| Field | `rank_name` | String | Unit rank |
+| Field | `rank_index` | Number | From `A3A_fnc_numericRank` |
+| Field | `is_undercover` | Bool | Captive and not incapacitated |
+| Field | `money` | Number | `moneyX` when present |
+| Field | `is_afk` | Bool | `isAFK` when present |
 
 ### `dta_statistics_fired`
 
@@ -226,9 +277,9 @@ Position is the **vehicle** position; player tags are the **gunner**.
 
 ---
 
-## Consuming events
+## Consuming without IFXMetrics
 
-Listen with CBA on the server:
+You can also listen with CBA on the server:
 
 ```sqf
 ["dta_statistics_score", {
