@@ -74,12 +74,24 @@ Most events include:
 | Tag | Type | Description |
 | --- | --- | --- |
 | `session_id` | Number | `hashValue systemTime` created on server/host at postInit and `publicVariable`d to clients |
+| `campaign_id` | String | Antistasi campaign ID (`A3A_saveTarget` index 1). Stable across save/load, so sessions of the same campaign share it |
+| `campaign_name` | String | Name the Antistasi save was created with (`A3A_saveData get "name"`) |
 | `player_name` | String | Player display name (when applicable) |
 | `player_uid` | String | Steam / player UID (when applicable) |
+
+`session_id` identifies one run of the mission; `campaign_id` identifies the campaign
+across runs. Both campaign tags are resolved on the server once Antistasi startup
+completes and `publicVariable`d to clients. They are **omitted entirely** when empty —
+without Antistasi loaded, or when the save was created without a name — rather than
+sent as blank tags.
 
 ---
 
 ## Active measurements
+
+Every measurement carries the common tags above. The tables repeat `session_id` for
+readability but leave out `campaign_id` / `campaign_name`, which are added to all of them
+whenever they are known.
 
 ### `dta_statistics_session`
 
