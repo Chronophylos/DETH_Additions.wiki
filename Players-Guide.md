@@ -35,6 +35,16 @@ To add or remove flags from vehicles:
 4. Use "Add Flag" to add a flag
 5. Use "Reset Flag" to remove the current flag
 
+Which flag gets applied is a CBA setting (`DETH Flags`):
+
+- **Use Faction Flag** — when playing Antistasi Ultimate, use the player faction's
+  own flag. Falls back to **Flag Texture** if Antistasi is not running or the
+  faction does not define a flag.
+- **Flag Texture** — a texture path, used when the checkbox is off or the faction
+  flag is unavailable.
+
+Changing either setting re-applies the flag to every already flagged vehicle.
+
 #### Vehicle Textures
 
 To change vehicle textures:
